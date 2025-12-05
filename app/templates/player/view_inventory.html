@@ -1,0 +1,18 @@
+<h2>Inventaire</h2>
+<p>Capacité max : {{ character.capacite_max_portee }} kg</p>
+<p>Poids total: {{ character.poids_total_inventaire }} kg</p>
+<ul>
+  {% for invitem in character.inventory %}
+    <li>
+      {{ invitem.item.nom }} ({{ invitem.item.type_objet }}) - Poids : {{ invitem.item.poids }} x {{ invitem.quantite }} ({{ invitem.item.description }})
+      {% if invitem.equipe %}
+        <strong>[Équipé]</strong>
+      {% else %}
+        <form method="post" action="{{ url_for('player.equip_item', inventory_item_id=invitem.id) }}">
+          <button type="submit">Équiper</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+<p>CA total : {{ character.ca_total }}</p>

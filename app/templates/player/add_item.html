@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un objet à l'inventaire{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card mt-4">
+      <div class="card-header bg-success text-white">
+        <h3>Ajouter un objet personnalisé</h3>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ form.nom.label(class="form-label") }}{{ form.nom(class="form-control") }}</div>
+          <div class="mb-3">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control") }}</div>
+          <div class="row mb-2">
+            <div class="col">{{ form.poids.label(class="form-label") }}{{ form.poids(class="form-control") }}</div>
+            <div class="col">{{ form.quantite.label(class="form-label") }}{{ form.quantite(class="form-control") }}</div>
+          </div>
+          <div class="mb-3">{{ form.type_objet.label(class="form-label") }}{{ form.type_objet(class="form-select") }}</div>
+          <hr>
+          <div class="mb-2 fw-bold">Bonus (optionnel) :</div>
+          <div class="row mb-3">
+            <div class="col">{{ form.bonus_ca.label(class="form-label") }}{{ form.bonus_ca(class="form-control") }}</div>
+            <div class="col">{{ form.bonus_force.label(class="form-label") }}{{ form.bonus_force(class="form-control") }}</div>
+            <div class="col">{{ form.bonus_dexterite.label(class="form-label") }}{{ form.bonus_dexterite(class="form-control") }}</div>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Ajouter</button>
+        </form>
+        <a href="{{ url_for('player.character_sheet') }}" class="btn btn-link mt-3">← Retour fiche personnage</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

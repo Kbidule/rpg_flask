@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Ajouter une créature{% endblock %}
+{% block content %}
+<h2>Ajouter une créature</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    {{ form.nom.label }} {{ form.nom(class="form-control") }}
+    {{ form.race.label }} {{ form.race(class="form-control") }}
+    {{ form.niveau.label }} {{ form.niveau(class="form-control") }}
+    <!-- Répète pour chaque stat -->
+    {{ form.force.label }} {{ form.force(class="form-control") }}
+    {{ form.mana.label }} {{ form.mana(class="form-control") }}
+    {{ form.rapidite.label }} {{ form.rapidite(class="form-control") }}
+    {{ form.chance.label }} {{ form.chance(class="form-control") }}
+    {{ form.constitution.label }} {{ form.constitution(class="form-control") }}
+    {{ form.perception.label }} {{ form.perception(class="form-control") }}
+    {{ form.intelligence.label }} {{ form.intelligence(class="form-control") }}
+    {{ form.dexterite.label }} {{ form.dexterite(class="form-control") }}
+    {{ form.charisme.label }} {{ form.charisme(class="form-control") }}
+{{ form.talents_raciaux.label }}
+{{ form.talents_raciaux(class="form-control", multiple=True) }}
+
+    <button type="submit" class="btn btn-success">Ajouter la créature</button>
+</form>
+{% endblock %}

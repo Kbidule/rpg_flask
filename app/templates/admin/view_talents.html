@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Talents de {{ character.nom }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1>Talents de {{ character.nom }}</h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">← Retour</a>
+    <a href="{{ url_for('admin.add_talent', id=character.id) }}" class="btn btn-success">+ Ajouter un talent</a>
+</div>
+
+<div class="row">
+    {% for talent in character.talents %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header
+                {% if talent.palier_actuel == 'Novice' %}bg-secondary{% endif %}
+                {% if talent.palier_actuel == 'Intermédiaire' %}bg-primary{% endif %}
+                {% if talent.palier_actuel == 'Expert' %}bg-warning{% endif %}
+                {% if talent.palier_actuel == 'Maîtrisé' %}bg-success{% endif %}
+                text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ talent.nom }}</h5>
+                    <span class="badge bg-light text-dark">{{ talent.palier_actuel }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if talent.description %}
+                <p class="text-muted">{{ talent.description }}</p>
+                {% endif %}
+
+                <p><strong>Origine:</strong>
+                    {% if talent.origine == 'appris' %}Appris
+                    {% elif talent.origine == 'inné' %}Inné
+                    {% elif talent.origine == 'histoire' %}Histoire
+                    {% endif %}
+                </p>
+
+                {% if talent.get_exp_max() %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Expérience: {{ talent.experience }} / {{ talent.get_exp_max() }}</small>
+                        <small>{{ talent.get_pourcentage_progression() }}%</small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: {{ talent.get_pourcentage_progression() }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-3">
+                    <strong>🏆 Palier Maîtrisé atteint!</strong>
+                </div>
+                {% endif %}
+
+                {% if talent.condition_passage %}
+                <div class="alert alert-warning mb-3">
+                    <strong>⚠️ Condition de passage:</strong><br>
+                    {{ talent.condition_passage }}
+                </div>
+                {% endif %}
+
+                <div class="btn-group" role="group">
+                    <form method="POST" action="{{ url_for('admin.add_talent_exp', talent_id=talent.id) }}" style="display:inline;">
+                        <input type="hidden" name="montant" value="1">
+                        <button type="submit" class="btn btn-sm btn-primary"
+                                {% if not talent.get_exp_max() %}disabled{% endif %}>+1 Exp</button>
+                    </form>
+
+                    <form method="POST" action="{{ url_for('admin.add_talent_exp', talent_id=talent.id) }}" style="display:inline;">
+                        <input type="hidden" name="montant" value="5">
+                        <button type="submit" class="btn btn-sm btn-info"
+                                {% if not talent.get_exp_max() %}disabled{% endif %}>+5 Exp</button>
+                    </form>
+
+                    {% if talent.peut_monter_palier() or not talent.peut_progresser %}
+                    <form method="POST" action="{{ url_for('admin.valider_palier_talent', talent_id=talent.id) }}"
+                          style="display:inline;" onsubmit="return confirm('Valider le passage au palier supérieur?')">
+                        <button type="submit" class="btn btn-sm btn-success">
+                            ✓ Valider Palier
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('admin.delete_talent', talent_id=talent.id) }}"
+                          style="display:inline;" onsubmit="return confirm('Supprimer ce talent?')">
+                        <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not character.talents %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            Aucun talent pour le moment. <a href="{{ url_for('admin.add_talent', id=character.id) }}">Ajouter un talent</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

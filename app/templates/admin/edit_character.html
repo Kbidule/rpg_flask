@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Éditer {{ character.nom }}{% endblock %}
+
+{% block content %}
+<h1>Éditer: {{ character.nom }}</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <h4>Informations de base</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.nom.label(class="form-label") }}
+                    {{ form.nom(class="form-control") }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    {{ form.age.label(class="form-label") }}
+                    {{ form.age(class="form-control") }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    {{ form.sexe.label(class="form-label") }}
+                    {{ form.sexe(class="form-control") }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    {{ form.race.label(class="form-label") }}
+                    {{ form.race(class="form-control") }}
+                </div>
+            </div>
+
+            <h4>Progression</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    {{ form.niveau.label(class="form-label") }}
+                    {{ form.niveau(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.rang.label(class="form-label") }}
+                    {{ form.rang(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.experience.label(class="form-label") }}
+                    {{ form.experience(class="form-control") }}
+                </div>
+            </div>
+
+            <h4>Vie & Mana</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    {{ form.vie_max.label(class="form-label") }}
+                    {{ form.vie_max(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.vie_actuelle.label(class="form-label") }}
+                    {{ form.vie_actuelle(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.mana_max.label(class="form-label") }}
+                    {{ form.mana_max(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.mana_actuelle.label(class="form-label") }}
+                    {{ form.mana_actuelle(class="form-control") }}
+                </div>
+            </div>
+
+            <h4>Caractéristiques</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    {{ form.force.label(class="form-label") }}
+                    {{ form.force(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.rapidite.label(class="form-label") }}
+                    {{ form.rapidite(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.chance.label(class="form-label") }}
+                    {{ form.chance(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.constitution.label(class="form-label") }}
+                    {{ form.constitution(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.perception.label(class="form-label") }}
+                    {{ form.perception(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.intelligence.label(class="form-label") }}
+                    {{ form.intelligence(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.dexterite.label(class="form-label") }}
+                    {{ form.dexterite(class="form-control") }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    {{ form.charisme.label(class="form-label") }}
+                    {{ form.charisme(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    {{ form.ca.label(class="form-label") }}
+                    {{ form.ca(class="form-control") }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

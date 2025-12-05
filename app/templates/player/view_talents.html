@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Talents{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1>Mes Talents</h1>
+    <a href="{{ url_for('player.character_sheet') }}" class="btn btn-secondary">← Retour à la fiche</a>
+</div>
+
+<div class="row">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Mes talents</h2>
+    <a href="{{ url_for('player.add_talent') }}" class="btn btn-success">+ Ajouter un talent</a>
+</div>
+
+    {% for talent in character.talents %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header
+                {% if talent.palier_actuel == 'Novice' %}bg-secondary{% endif %}
+                {% if talent.palier_actuel == 'Intermédiaire' %}bg-primary{% endif %}
+                {% if talent.palier_actuel == 'Expert' %}bg-warning{% endif %}
+                {% if talent.palier_actuel == 'Maîtrisé' %}bg-success{% endif %}
+                text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ talent.nom }}</h5>
+                    <span class="badge bg-light text-dark">{{ talent.palier_actuel }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if talent.description %}
+                <p class="text-muted">{{ talent.description }}</p>
+                {% endif %}
+
+                {% if talent.get_exp_max() %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small><strong>Progression:</strong></small>
+                        <small>{{ talent.experience }} / {{ talent.get_exp_max() }} XP</small>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped" role="progressbar"
+                             style="width: {{ talent.get_pourcentage_progression() }}%">
+                            {{ talent.get_pourcentage_progression() }}%
+                        </div>
+                    </div>
+                    <small class="text-muted">Encore {{ talent.get_exp_pour_prochain_palier() }} XP pour le prochain palier</small>
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <strong>🏆 Niveau Maximum Atteint!</strong><br>
+                    Vous maîtrisez parfaitement ce talent.
+                </div>
+                {% endif %}
+
+                {% if talent.condition_passage %}
+                <div class="alert alert-warning">
+                    <strong>⚠️ Condition de passage au palier supérieur:</strong><br>
+                    {{ talent.condition_passage }}<br>
+                    <small>Contactez le maître de jeu pour valider votre progression.</small>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2">
+                    <form method="POST" action="{{ url_for('player.add_talent_exp_player', id=talent.id) }}"
+                          style="flex: 1;">
+                        <input type="hidden" name="montant" value="1">
+                        <button type="submit" class="btn btn-primary w-100"
+                                {% if not talent.get_exp_max() or not talent.peut_progresser %}disabled{% endif %}>
+                            + Ajouter de l'expérience
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not character.talents %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            Vous n'avez pas encore de talent. Les talents sont ajoutés par le maître de jeu.
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

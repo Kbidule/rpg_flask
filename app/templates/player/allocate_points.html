@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Allouer des points{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3>Allouer 5 points de caractéristiques</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    Vous avez <strong>{{ character.points_disponibles }}</strong> points disponibles.
+                    Vous devez allouer exactement 5 points.
+                </div>
+
+                <form method="POST" id="allocateForm">
+                    {{ form.hidden_tag() }}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.force.label }} (Actuel: {{ character.force }})</label>
+                            {{ form.force(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.rapidite.label }} (Actuel: {{ character.rapidite }})</label>
+                            {{ form.rapidite(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.chance.label }} (Actuel: {{ character.chance }})</label>
+                            {{ form.chance(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.constitution.label }} (Actuel: {{ character.constitution }})</label>
+                            {{ form.constitution(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.perception.label }} (Actuel: {{ character.perception }})</label>
+                            {{ form.perception(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.intelligence.label }} (Actuel: {{ character.intelligence }})</label>
+                            {{ form.intelligence(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.dexterite.label }} (Actuel: {{ character.dexterite }})</label>
+                            {{ form.dexterite(class="form-control", min=0, max=5) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>{{ form.charisme.label }} (Actuel: {{ character.charisme }})</label>
+                            {{ form.charisme(class="form-control", min=0, max=5) }}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-secondary">
+                        <strong>Total alloué: <span id="totalPoints">0</span> / 5</strong>
+                    </div>
+
+                    {% if form.force.errors %}
+                        <div class="alert alert-danger">
+                            {{ form.force.errors[0] }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-success">Confirmer l'allocation</button>
+                    <a href="{{ url_for('player.character_sheet') }}" class="btn btn-secondary">Annuler</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input[type="number"]');
+    const totalSpan = document.getElementById('totalPoints');
+
+    function updateTotal() {
+        let total = 0;
+        inputs.forEach(input => {
+            total += parseInt(input.value) || 0;
+        });
+        totalSpan.textContent = total;
+        totalSpan.className = total === 5 ? 'text-success' : 'text-danger';
+    }
+
+    inputs.forEach(input => {
+        input.addEventListener('input', updateTotal);
+    });
+
+    updateTotal();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Fiche de {{ character.nom }}{% endblock %}
+
+{% block content %}
+<div class="character-sheet">
+
+    <h1 class="text-center mb-4">{{ character.nom }}</h1>
+
+    {% if character.points_disponibles >= 5 %}
+    <div class="alert alert-success">
+        <strong>Vous avez {{ character.points_disponibles }} points disponibles!</strong>
+        <a href="{{ url_for('player.allocate_points') }}" class="btn btn-sm btn-success ms-3">Allouer les points</a>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Informations Générales -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Informations Générales</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Âge:</strong> {{ character.age }} ans</p>
+                    <p><strong>Sexe:</strong> {{ character.sexe }}</p>
+                    <p><strong>Race:</strong> {{ character.race }}</p>
+                    <p><strong>Classe:</strong> {{ character.classe }}</p>
+{% if character.classe != 'Aucune' %}
+<p class="text-success"><strong>Bonus de classe:</strong> {{ character.CLASSES_BONUS[character.classe]['description'] }}</p>
+{% endif %}
+                    <p><strong>Niveau:</strong> {{ character.niveau }}</p>
+                    <p><strong>Rang:</strong> {{ character.rang }}</p>
+                    <p><strong>Expérience:</strong> {{ character.experience }}/10</p>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: {{ (character.experience / 10) * 100 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vie & Mana -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5>Vie & Mana</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Vie:</strong> {{ character.vie_actuelle }} / {{ character.vie_max }}</p>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-danger" role="progressbar"
+                             style="width: {{ (character.vie_actuelle / character.vie_max) * 100 }}%"></div>
+                    </div>
+                <p><strong>Vie:</strong>
+  {{ character.vie_actuelle }} / {{ character.vie_max }}
+
+  <!-- Ajouter boutons -->
+
+
+</p>
+
+                    {% if character.mana_max > 0 %}
+<p><strong>Mana:</strong> {{ character.mana_actuelle }} / {{ character.mana_max }}</p>
+<div class="progress mb-3">
+    <div class="progress-bar bg-info" role="progressbar"
+         style="width: {{ (character.mana_actuelle / character.mana_max) * 100 }}%"></div>
+</div>
+{% endif %}
+
+                    <p><strong>CA (Classe d'Armure):</strong> {{ character.ca }}</p>
+                    <p><strong>Initiative:</strong> +{{ character.initiative }}</p>
+                    <p><strong>Déplacement:</strong> {{ character.deplacement }}m</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS DE COMBAT -->
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white">
+            <h5>📊 Caractéristiques de Combat</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- FORCE -->
+                <div class="col-md-4 mb-3">
+                    <div class="stat-combat-box border border-danger">
+                        <h6 class="text-danger">⚔️ FORCE</h6>
+                        <p class="display-6 mb-2">{{ character.force }}</p>
+                        <ul class="list-unstyled small">
+                            <li><strong>Bonus dés:</strong> +{{ character.force_bonus_des }} </li>
+                            <li><strong>Dégâts bonus:</strong> +{{ character.force_degats_bonus }}</li>
+                            <li><strong>Bonus toucher:</strong> +{{ character.force_bonus_toucher }}(max +10)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- INTELLIGENCE -->
+                <div class="col-md-4 mb-3">
+                    <div class="stat-combat-box border border-primary">
+                        <h6 class="text-primary">🔮 INTELLIGENCE</h6>
+                        <p class="display-6 mb-2">{{ character.intelligence }}</p>
+                        <ul class="list-unstyled small">
+                            <li><strong>Bonus dés:</strong> +{{ character.intelligence_bonus_des }}</li>
+                            <li><strong>Dégâts magiques:</strong> +{{ character.intelligence_degats_bonus }}</li>
+                            <li><strong>Bonus toucher:</strong> +{{ character.intelligence_bonus_toucher }}(max +10)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- DEXTÉRITÉ -->
+                <div class="col-md-4 mb-3">
+                    <div class="stat-combat-box border border-success">
+                        <h6 class="text-success">🎯 DEXTÉRITÉ</h6>
+                        <p class="display-6 mb-2">{{ character.dexterite }}</p>
+                        <ul class="list-unstyled small">
+                            <li><strong>Bonus dés:</strong> +{{ character.dexterite_bonus_des }} </li>
+                            <li><strong>Dégâts à distance:</strong> +{{ character.dexterite_degats_bonus }}</li>
+                            <li><strong>Bonus toucher:</strong> +{{ character.dexterite_bonus_toucher }}(max +10)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTRES CARACTÉRISTIQUES -->
+    <div class="card mb-3">
+        <div class="card-header bg-warning">
+            <h5>📈 Autres Caractéristiques</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3 mb-2">
+                    <div class="stat-box">
+                        <h6>Rapidité</h6>
+                        <p class="display-6">{{ character.rapidite }}</p>
+                        <small>Initiative: +{{ character.initiative }}</small><br>
+                        <small>Déplacement: {{ character.deplacement }}m</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <div class="stat-box">
+                        <h6>Chance</h6>
+                        <p class="display-6">{{ character.chance }}</p>
+                        <small>Bonus loot: +{{ character.chance_bonus_loot }}</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <div class="stat-box">
+                        <h6>Constitution</h6>
+                        <p class="display-6">{{ character.constitution }}</p>
+                        <small>Influence vie max</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <div class="stat-box">
+                        <h6>Perception</h6>
+                        <p class="display-6">{{ character.perception }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <div class="stat-box">
+                        <h6>Charisme</h6>
+                        <p class="display-6">{{ character.charisme }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TALENTS, COMPÉTENCES, INVENTAIRE -->
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5>Talents</h5>
+                        <a href="{{ url_for('player.view_my_talents') }}" class="btn btn-sm btn-light">Voir détails</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if character.talents %}
+    <ul class="list-group">
+        {% for talent in character.talents %}
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <strong>{{ talent.nom }}</strong>
+                {% if talent.origine == 'inné' %}
+                <span class="badge bg-warning">Racial</span>
+                {% endif %}
+                <span class="badge
+                    {% if talent.palier_actuel == 'Novice' %}bg-secondary{% endif %}
+                    {% if talent.palier_actuel == 'Intermédiaire' %}bg-primary{% endif %}
+                    {% if talent.palier_actuel == 'Expert' %}bg-warning{% endif %}
+                    {% if talent.palier_actuel == 'Maîtrisé' %}bg-success{% endif %}">
+                    {{ talent.palier_actuel }}
+                </span>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+  <h5>Compétences</h5>
+  <a href="{{ url_for('player.add_competence') }}" class="btn btn-info btn-sm">
+    + Ajouter une compétence
+  </a>
+
+</div>
+<div class="card-body">
+{% if character.competences %}
+  <div class="row g-3">
+    {% for competence in character.competences %}
+      <div class="col-md-6">
+        <div class="card border-info h-100">
+          <div class="card-header py-2 d-flex justify-content-between align-items-center">
+            <strong>{{ competence.nom }}</strong>
+            <span>
+              <span class="badge bg-primary me-1">
+                Mana : {{ competence.cout_mana }}
+              </span>
+              <span class="badge bg-danger">
+                Dégâts : {{ calc_degats_preview(character, competence) }}
+              </span>
+            </span>
+          </div>
+          <div class="card-body py-2">
+            <div><em>{{ competence.description }}</em></div>
+            <small class="text-muted">
+              <span>Formule : {{ competence.degat_base }} + {{ competence.coeff_stat }} × {{ competence.stat_modif }} / {{ competence.diviseur }}</span>
+            </small>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">Aucune compétence ajoutée</p>
+{% endif %}
+  </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-backpack"></i> Inventaire</h5>
+        <a href="{{ url_for('player.add_item') }}"
+           class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg"></i> Ajouter un objet
+        </a>
+      </div>
+      <div class="card-body">
+        {% for invitem in character.inventory %}
+  <div class="col-md-6">
+    <div class="card h-100 border-{{ 'success' if invitem.equipe else 'secondary' }}">
+      <div class="card-header py-2 d-flex justify-content-between align-items-center">
+        <span>
+          <strong>{{ invitem.item.nom }}</strong>
+          <span class="badge bg-primary ms-2">{{ invitem.item.type_objet|capitalize }}</span>
+          <span class="badge bg-secondary ms-2">x{{ invitem.quantite }}</span>
+        </span>
+        {% if invitem.equipe %}
+          <span class="badge bg-success">Équipé</span>
+        {% endif %}
+      </div>
+      <div class="card-body py-2">
+        <div><em>{{ invitem.item.description }}</em></div>
+        <small>
+          <span class="me-2 text-dark">Poids : {{ invitem.item.poids }} kg</span>
+          {% if invitem.item.bonus_ca %}<span class="badge bg-info text-dark ms-1">CA +{{ invitem.item.bonus_ca }}</span>{% endif %}
+          {% if invitem.item.bonus_force %}<span class="badge bg-warning text-dark ms-1">Force +{{ invitem.item.bonus_force }}</span>{% endif %}
+          {% if invitem.item.bonus_dexterite %}<span class="badge bg-success text-dark ms-1">Dext +{{ invitem.item.bonus_dexterite }}</span>{% endif %}
+        </small>
+        {% if invitem.equipe %}
+          <form method="post"
+                action="{{ url_for('player.equip_item', inventory_item_id=invitem.id) }}">
+            <button type="submit" class="btn btn-outline-danger btn-sm mt-2">
+                Déséquiper
+            </button>
+          </form>
+        {% else %}
+          <form method="post"
+                action="{{ url_for('player.equip_item', inventory_item_id=invitem.id) }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm mt-2">
+                Équiper
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+  </div>
+{% endfor %}
+
+{% endblock %}

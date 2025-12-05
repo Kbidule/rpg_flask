@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Créer un personnage{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3>✨ Créer votre personnage</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="characterForm">
+                    {{ form.hidden_tag() }}
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            {{ form.nom.label(class="form-label") }}
+                            {{ form.nom(class="form-control", placeholder="Nom de votre personnage") }}
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            {{ form.age.label(class="form-label") }}
+                            {{ form.age(class="form-control", placeholder="25") }}
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            {{ form.sexe.label(class="form-label") }}
+                            {{ form.sexe(class="form-control") }}
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            {{ form.race.label(class="form-label") }}
+                            {{ form.race(class="form-control", id="raceSelect") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.classe.label(class="form-label") }}
+                        {{ form.classe(class="form-control", id="classeSelect") }}
+                        <small class="text-muted">La classe donne des bonus supplémentaires à vos stats</small>
+                    </div>
+
+                    <div class="alert alert-info" id="raceStats">
+                        <h5>📊 Stats de base de la race sélectionnée</h5>
+                        <div id="statsDisplay">
+    {% for r in races %}
+      <div class="race-stats d-none" data-race="{{ r.nom }}">
+        {% set stats = r.get_stats() %}
+        {% for k, v in stats.items() %}
+          <div><strong>{{ k|capitalize }}:</strong> {{ v }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+</div>
+                    </div>
+
+                    <div class="alert alert-warning" id="raceTalents">
+                        <h5>⭐ Talents raciaux</h5>
+                        <div id="talentsDisplay">
+    <div id="statsDisplay"></div>
+
+</div>
+                          </div>
+
+                    <div class="alert alert-success" id="classeBonus">
+                        <h5>🎯 Bonus de classe</h5>
+                        <div id="bonusDisplay">
+    {% for c in classes %}
+      <div class="classe-bonus d-none" data-classe="{{ c.nom }}">
+        {{ c.description }}
+      </div>
+    {% endfor %}
+</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        ✓ Créer le personnage
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+    const raceSelect = document.getElementById("raceSelect");
+    function showStatsForRace() {
+        document.querySelectorAll(".race-stats").forEach(function(div) {
+            div.classList.add("d-none");
+        });
+        let selected = document.querySelector('.race-stats[data-race="' + raceSelect.value + '"]');
+        if (selected) selected.classList.remove("d-none");
+    }
+    raceSelect.addEventListener("change", showStatsForRace);
+    showStatsForRace();
+    const classeSelect = document.getElementById("classeSelect");
+
+    const raceBaseStats = {
+        'Fée': { force: 2, mana: 8, rapidite: 10, chance: 5, constitution: 1, perception: 5, intelligence: 9, dexterite: 7, charisme: 6, ca_base: 33, vie_base: 14, dedepart: 6 },
+        'Orc': { force: 9, mana: 3, rapidite: 3, chance: 5, constitution: 10, perception: 5, intelligence: 2, dexterite: 6, charisme: 2, ca_base: 22, vie_base: 24, dedepart: 8 },
+        'Troll': { force: 9, mana: 3, rapidite: 3, chance: 5, constitution: 10, perception: 5, intelligence: 2, dexterite: 6, charisme: 2, ca_base: 22, vie_base: 24, dedepart: 8 },
+        'Demi-géant': { force: 10, mana: 3, rapidite: 2, chance: 5, constitution: 9, perception: 4, intelligence: 3, dexterite: 3, charisme: 6, ca_base: 20, vie_base: 29, dedepart: 8 },
+        'Humain': { force: 4, mana: 5, rapidite: 5, chance: 5, constitution: 5, perception: 5, intelligence: 7, dexterite: 6, charisme: 4, ca_base: 26, vie_base: 19, dedepart: 8 },
+        'Semi-elfe': { force: 4, mana: 5, rapidite: 5, chance: 5, constitution: 4, perception: 7, intelligence: 7, dexterite: 7, charisme: 7, ca_base: 26, vie_base: 19, dedepart: 6 },
+        'Elfe des bois': { force: 4, mana: 6, rapidite: 6, chance: 5, constitution: 3, perception: 8, intelligence: 7, dexterite: 8, charisme: 10, ca_base: 27, vie_base: 20, dedepart: 6 },
+        'Elfe de la nuit': { force: 4, mana: 6, rapidite: 6, chance: 5, constitution: 3, perception: 10, intelligence: 7, dexterite: 8, charisme: 7, ca_base: 27, vie_base: 20, dedepart: 6 },
+        'Nain': { force: 6, mana: 3, rapidite: 6, chance: 8, constitution: 7, perception: 6, intelligence: 9, dexterite: 4, charisme: 4, ca_base: 30, vie_base: 20, dedepart: 6 },
+        'Gnome': { force: 4, mana: 3, rapidite: 7, chance: 10, constitution: 5, perception: 6, intelligence: 9, dexterite: 6, charisme: 4, ca_base: 31, vie_base: 20, dedepart: 6 },
+        'Démon': { force: 9, mana: 7, rapidite: 3, chance: 1, constitution: 7, perception: 5, intelligence: 10, dexterite: 6, charisme: 4, ca_base: 25, vie_base: 21, dedepart: 6 }
+    };
+
+    const classeBonuses = {
+        'Mage': { intelligence: 10, description: '+10 Intelligence' },
+        'Paladin': { ca_base: 5, description: '+5 CA' },
+        'Prêtre': { mana: 10, description: '+10 Sacré' },
+        'Guerrier': { force: 10, description: '+10 Force' },
+        'Arc': { dexterite: 10, description: '+10 Dextérité' },
+        'Dague': { dexterite: 10, description: '+10 Dextérité' },
+        'Combattant': { constitution: 10, description: '+10 Constitution' },
+        'Bouclier': { ca_base: 5, description: '+5 CA' },
+        'Aucune': { description: '' }
+    };
+
+    const talentsRaciaux = {
+        'Fée': ['Discussion spirituelle', 'Résistance élémentaire'],
+        'Orc': ['Régen up', 'Posture imposante'],
+        'Troll': ['Régen up', 'Posture imposante'],
+        'Humain': ['Apprentissage accru'],
+        'Semi-elfe': [],
+        'Elfe des bois': ['Discussion spirituelle', 'Connaissance des plantes'],
+        'Elfe de la nuit': ['Nyctalopie', 'Discussion spirituelle'],
+        'Nain': ['Mineur', 'Connaissance des minerais', 'Forge'],
+        'Gnome': ['Nyctalopie', 'Ingénieur'],
+        'Demi-géant': ['Posture imposante'],
+        'Démon': ['Apprentissage accru', 'Aura démoniaque']
+    };
+
+    function calcVieMax(stats, bonusClasse) {
+        const vie_base = parseInt(stats.vie_base || 0);
+        const constit = parseInt((stats.constitution || 0) + (bonusClasse.constitution || 0));
+        return Math.floor(2 * (constit / 5) + vie_base); // même formule que ton modèle
+    }
+
+    function updateStatsInputs() {
+        const stats = Object.assign({}, raceBaseStats[raceSelect.value]);
+        const classeBonus = classeBonuses[classeSelect.value] || {};
+
+        // Applique les bonus de classe sur stats
+         Object.entries(classeBonus).forEach(([key, val]) => {
+            if (key !== "description" && typeof val === "number") {
+                stats[key] = (stats[key] || 0) + val;
+            }
+        });
+
+        let html = '';
+        Object.entries(stats).forEach(([key, val]) => {
+            html += `<div><strong>${key.charAt(0).toUpperCase() + key.slice(1)} :</strong> ${val}</div>`;
+        });
+        document.getElementById("statsDisplay").innerHTML = html;
+
+        // Remplit les inputs
+        Object.entries(stats).forEach(([key, val]) => {
+            let input = document.querySelector(`input[name="${key}"]`);
+            if (input) input.value = val;
+        });
+
+        // Vie max calculée affichée en direct
+        let vieMax = calcVieMax(stats, classeBonus);
+        let vieMaxDisplay = document.getElementById("vieMaxDisplay");
+        if (vieMaxDisplay) vieMaxDisplay.textContent = vieMax;
+
+        // Talents raciaux
+        const talents = talentsRaciaux[raceSelect.value] || [];
+        const talentsDiv = document.getElementById("talentsDisplay");
+        if (talentsDiv) talentsDiv.innerHTML = talents.length ?
+            `<ul><li>${talents.join("</li><li>")}</li></ul>` :
+            `<em>Aucun talent racial spécifique</em>`;
+
+        // Bonus classe description
+        const descrDiv = document.getElementById("bonusDisplay");
+        if (descrDiv) descrDiv.textContent = classeBonus.description || "";
+    }
+
+    raceSelect.addEventListener("change", updateStatsInputs);
+    classeSelect.addEventListener("change", updateStatsInputs);
+
+    updateStatsInputs();
+});
+
+</script>
+{% endblock %}

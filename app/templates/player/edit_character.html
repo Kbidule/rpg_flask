@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Éditer {{ character.nom }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <h1>✏️ Éditer votre personnage</h1>
+        <a href="{{ url_for('player.character_sheet') }}" class="btn btn-secondary">← Retour à la fiche</a>
+    </div>
+
+    <div class="alert alert-info">
+        <strong>ℹ️ Mise à jour de fiche:</strong> Vous pouvez modifier toutes vos statistiques librement pour importer vos anciennes fiches.
+    </div>
+
+    <form method="POST" id="editForm">
+        {{ form.hidden_tag() }}
+
+        <div class="row">
+            <!-- Informations de base -->
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4>📋 Informations de base</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.nom.label(class="form-label") }}
+                                {{ form.nom(class="form-control") }}
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                {{ form.age.label(class="form-label") }}
+                                {{ form.age(class="form-control") }}
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                {{ form.sexe.label(class="form-label") }}
+                                {{ form.sexe(class="form-control") }}
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Race</label>
+                                <input type="text" class="form-control" value="{{ character.race }}" disabled>
+                                <small class="text-muted">La race ne peut pas être modifiée</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques de Combat -->
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h4>⚔️ Statistiques de Combat</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">⚔️ Force</label>
+                                {{ form.force(class="form-control form-control-lg stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Bonus dés: <strong><span id="force-des">0</span></strong> |
+                                    Dégâts: <strong>+<span id="force-degats">0</span></strong> |
+                                    Toucher: <strong>+<span id="force-toucher">0</span></strong>
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">🔮 Intelligence</label>
+                                {{ form.intelligence(class="form-control form-control-lg stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Bonus dés: <strong><span id="int-des">0</span></strong> |
+                                    Dégâts: <strong>+<span id="int-degats">0</span></strong> |
+                                    Mana max: <strong><span id="int-mana">0</span></strong>
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">🎯 Dextérité</label>
+                                {{ form.dexterite(class="form-control form-control-lg stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Bonus dés: <strong><span id="dex-des">0</span></strong> |
+                                    Dégâts: <strong>+<span id="dex-degats">0</span></strong> |
+                                    Toucher: <strong>+<span id="dex-toucher">0</span></strong>
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">❤️ Constitution</label>
+                                {{ form.constitution(class="form-control form-control-lg stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Vie max: <strong><span id="const-vie">100</span> PV</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Autres Statistiques -->
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h4>📊 Autres Statistiques</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">⚡ Rapidité</label>
+                                {{ form.rapidite(class="form-control stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Initiative: <strong>+<span id="rap-init">0</span></strong> |
+                                    Déplacement: <strong><span id="rap-dep">0</span>m</strong>
+                                </small>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">🍀 Chance</label>
+                                {{ form.chance(class="form-control stat-input", type="number") }}
+                                <small class="text-muted">
+                                    Bonus loot: <strong>+<span id="chance-loot">0</span></strong>
+                                </small>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">👁️ Perception</label>
+                                {{ form.perception(class="form-control stat-input", type="number") }}
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">💬 Charisme</label>
+                                {{ form.charisme(class="form-control stat-input", type="number") }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vie et Mana actuelles -->
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4>❤️ Vie et Mana Actuelles</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.vie_actuelle.label(class="form-label") }}
+                                {{ form.vie_actuelle(class="form-control", type="number") }}
+                                <small class="text-muted">Maximum: <span id="vie-max-display">{{ character.vie_max }}</span></small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form.mana_actuelle.label(class="form-label") }}
+                                {{ form.mana_actuelle(class="form-control", type="number") }}
+                                <small class="text-muted">Maximum: <span id="mana-max-display">{{ character.mana_max }}</span></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success btn-lg">✓ Sauvegarder les modifications</button>
+            <a href="{{ url_for('player.character_sheet') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const forceInput = document.getElementById('force');
+    const intelligenceInput = document.getElementById('intelligence');
+    const dexteriteInput = document.getElementById('dexterite');
+    const constitutionInput = document.getElementById('constitution');
+    const rapiditeInput = document.getElementById('rapidite');
+    const chanceInput = document.getElementById('chance');
+
+    const raceVieBase = {
+        'Humain': 100, 'Elfe': 80, 'Nain': 120, 'Orc': 130,
+        'Halfelin': 70, 'Demi-Elfe': 90, 'Tieffelin': 85,
+        'Draconien': 110, 'Autre': 100
+    };
+
+    const vieBase = raceVieBase['{{ character.race }}'] || 100;
+
+    function updateStats() {
+        const force = parseInt(forceInput.value) || 0;
+        const intelligence = parseInt(intelligenceInput.value) || 0;
+        const dexterite = parseInt(dexteriteInput.value) || 0;
+        const constitution = parseInt(constitutionInput.value) || 0;
+        const rapidite = parseInt(rapiditeInput.value) || 0;
+        const chance = parseInt(chanceInput.value) || 0;
+
+        // Force
+        document.getElementById('force-des').textContent = Math.min(Math.floor(force / 10), 10);
+        document.getElementById('force-degats').textContent = Math.floor(force / 10);
+        document.getElementById('force-toucher').textContent = Math.floor(force / 20);
+
+        // Intelligence
+        document.getElementById('int-des').textContent = Math.min(Math.floor(intelligence / 10), 10);
+        document.getElementById('int-degats').textContent = Math.floor(intelligence / 10);
+        document.getElementById('int-mana').textContent = Math.floor(intelligence / 5);
+        document.getElementById('mana-max-display').textContent = Math.floor(intelligence / 5);
+
+        // Dextérité
+        document.getElementById('dex-des').textContent = Math.min(Math.floor(dexterite / 10), 10);
+        document.getElementById('dex-degats').textContent = Math.floor(dexterite / 10);
+        document.getElementById('dex-toucher').textContent = Math.floor(dexterite / 20);
+
+        // Constitution
+        const vieMax = Math.floor(2 * (constitution / 5) + vieBase);
+        document.getElementById('const-vie').textContent = vieMax;
+        document.getElementById('vie-max-display').textContent = vieMax;
+
+        // Rapidité
+        document.getElementById('rap-init').textContent = Math.floor(rapidite / 20);
+        document.getElementById('rap-dep').textContent = Math.floor(rapidite / 20);
+
+        // Chance
+        document.getElementById('chance-loot').textContent = Math.floor(chance / 50);
+    }
+
+    [forceInput, intelligenceInput, dexteriteInput, constitutionInput, rapiditeInput, chanceInput].forEach(input => {
+        input.addEventListener('input', updateStats);
+    });
+
+    updateStats();
+});
+</script>
+{% endblock %}

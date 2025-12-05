@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Tableau de bord Administrateur</h1>
+
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <h4>Statistiques</h4>
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-6">
+                <h3>{{ users|length }}</h3>
+                <p>Utilisateurs</p>
+            </div>
+            <div class="col-md-6">
+                <h3>{{ characters|length }}</h3>
+                <p>Personnages</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h4>Tous les personnages</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Joueur</th>
+                        <th>Race</th>
+                        <th>Niveau</th>
+                        <th>Exp</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for char in characters %}
+                    <tr>
+                        <td>{{ char.nom }}</td>
+                        <td>{{ char.owner.username }}</td>
+                        <td>{{ char.race }}</td>
+                        <td>{{ char.niveau }}</td>
+                        <td>{{ char.experience }}/10</td>
+                        <td>
+                            <div class="btn-group-vertical btn-group-sm" role="group">
+                                <a href="{{ url_for('admin.edit_character', id=char.id) }}"
+                                   class="btn btn-warning">✏️ Éditer</a>
+
+                                <form method="POST" action="{{ url_for('admin.add_exp', id=char.id) }}"
+                                      style="display:inline;">
+                                    <input type="hidden" name="montant" value="1">
+                                    <button type="submit" class="btn btn-success w-100">+1 Exp Perso</button>
+                                 <a href="{{ url_for('admin.charactersheet_view', id=char.id) }}"
+       class="btn btn-primary btn-sm" target="_blank">
+      Voir Fiche Perso
+    </a>
+
+
+                                <a href="{{ url_for('admin.add_item', id=char.id) }}"
+                                   class="btn btn-info">📦 + Item</a>
+
+                               <a href="{{ url_for('admin.view_talents', id=char.id) }}"
+   class="btn btn-sm btn-warning">⭐ Talents</a>
+
+                                <a href="{{ url_for('admin.add_competence', id=char.id) }}"
+                                   class="btn btn-primary">🎯 + Compétence</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
